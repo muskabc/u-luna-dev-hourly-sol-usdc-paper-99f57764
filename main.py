@@ -180,6 +180,11 @@ class Bot:
             total = sum(inverse.values())
             for symbol in chosen:
                 weight = min(NAME_CAP, exposure * inverse[symbol] / total)
+                # A name whose hourly volatility has spiked past 2.5% is
+                # mid-shock, not trending: hold it at half size until its
+                # window calms, whatever its momentum score says.
+                if readings[symbol][2] > 0.025:
+                    weight *= 0.5
                 targets[symbol] = weight * state.equity
         elif (state.seq >= PROBE_AFTER_SEQ
               and self.orders_sent < MIN_TRADES_WANTED
